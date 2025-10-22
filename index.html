@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Stylized Medieval House AR</title>
+  <script src="https://aframe.io/releases/1.3.0/aframe.min.js"></script>
+  <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
+  <script src="https://raw.githack.com/fcor/arjs-gestures/master/dist/gestures.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tween.js/18.6.4/tween.umd.js"></script>
+  
+  <script>
+    AFRAME.registerSystem('tween', {
+      tick: function(time, delta) {
+        TWEEN.update(time);
+      }
+    });
+
+    AFRAME.registerComponent('notation-handler', {
+      init: function () {
+        const el = this.el;
+        const cameraEl = document.querySelector('[camera]');
+        
+        el.setAttribute('class', 'clickable');
+
+        el.addEventListener('click', () => {
+          const targetPos = el.object3D.position;
+          const camPos = cameraEl.object3D.position;
+          
+          // Hitung posisi baru kamera dengan offset dangkal supaya zoom ke notasi
+          const newPos = {
+            x: targetPos.x,
+            y: targetPos.y + 0.5,
+            z: targetPos.z + 1.5
+          };
+
+          new TWEEN.Tween(camPos)
+            .to(newPos, 1000)
+            .easing(TWEEN.Easing.Quadratic.Out)
+            .start();
+        });
+      }
+    });
+  </script>
+</head>
+
+<body style="margin:0; overflow:hidden;">
+  <a-scene embedded
+    arjs="trackingMethod: best; sourceType: webcam; debugUIEnabled: false;"
+    renderer="logarithmicDepthBuffer: true"
+    vr-mode-ui="enabled: false"
+    gesture-detector
+  >
+    <a-assets>
+      <a-asset-item id="houseModel" src="./stylized_medieval_house.glb"></a-asset-item>
+    </a-assets>
+
+    <a-marker preset="hiro">
+      <a-entity 
+        gltf-model="#houseModel"
+        scale="0.3 0.3 0.3"
+        position="0 0 0"
+        rotation="0 180 0"
+        gesture-handler="rotationFactor: 6; minScale: 0.05; maxScale: 3;"
+        animation-mixer
+      >
+        <!-- Notasi interaktif, tempatkan di koordinat yang sesuai -->
+        <a-sphere 
+          position="0.5 1.2 0.4" 
+          radius="0.05" 
+          color="red" 
+          notation-handler
+        >
+          <a-text value="1" align="center" color="#FFF" position="0 0.15 0" scale="5 5 5"></a-text>
+        </a-sphere>
+
+        <a-sphere 
+          position="-0.8 1.0 0.3" 
+          radius="0.05" 
+          color="blue" 
+          notation-handler
+        >
+          <a-text value="2" align="center" color="#FFF" position="0 0.15 0" scale="5 5 5"></a-text>
+        </a-sphere>
+
+        <!-- Tambahkan notasi lain sesuai kebutuhan -->
+      </a-entity>
+    </a-marker>
+
+    <a-entity camera position="0 0 3"></a-entity>
+  </a-scene>
+</body>
+</html>
